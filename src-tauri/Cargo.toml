@@ -1,0 +1,54 @@
+[package]
+name = "janus"
+version = "0.1.0"
+description = "JANUS — local-first clipboard manager"
+authors = ["JANUS"]
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "janus_lib"
+# Desktop-only build; a plain rlib avoids the GNU "export ordinal too large" linker error.
+crate-type = ["rlib"]
+# The lib test harness pulls in comctl32 v6 APIs without an activation manifest on GNU
+# Windows, so unit tests live in tests/unit.rs instead.
+test = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+# Excludes native window/tray/dialog modules from unit-test builds.
+test-utils = []
+
+[dependencies]
+tauri = { version = "=2.12.7", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-single-instance = "2.5.5"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+clipboard-rs = { version = "0.3.5", features = ["image"] }
+sha2 = "0.10"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+regex = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,194 @@
+/* JANUS — Classical Marble × Modern Hellenic
+   Warm stone surfaces, ruled editorial structure, gold reserved for state. */
+:root {
+  color-scheme: light;
+
+  /* Material palette */
+  --marble: #f7f5f0;
+  --white: #ffffff;
+  --limestone: #eae5da;
+  --sandstone: #d4c8b3;
+  --gold: #b49a70;
+  --gold-soft: rgba(180, 154, 112, 0.12);
+  --gold-line: rgba(180, 154, 112, 0.52);
+  --charcoal: #343630;
+  --gray: #898a83;
+
+  /* Derived surfaces */
+  --surface: var(--white);
+  --surface-alt: #fbfaf7;
+  --sink: #f2efe9;
+  --rule: var(--limestone);
+  --rule-dark: #cfc7b8;
+
+  /* Text */
+  --text: var(--charcoal);
+  --text-secondary: #5f615b;
+  --text-muted: var(--gray);
+
+  --danger: #a5503f;
+  --danger-soft: rgba(165, 80, 63, 0.09);
+  --success: #4f7a5c;
+  --info: #55728a;
+
+  /* Syntax on warm paper */
+  --code-keyword: #8a6528;
+  --code-string: #4e7148;
+  --code-title: #4f6f8a;
+
+  /* Type roles */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  --fs-2xs: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-display: 3rem;
+  --fs-wordmark: 1.5rem;
+
+  /* Spacing rhythm */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 28px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  --r-sm: 3px;
+  --r: 6px;
+  --r-card: 8px;
+  --r-panel: 10px;
+  --r-pill: 999px;
+
+  /* Sunlight, not glow */
+  --shadow-sm: 0 1px 2px rgba(84, 74, 55, 0.05);
+  --shadow: 0 12px 34px rgba(84, 74, 55, 0.10), 0 2px 6px rgba(84, 74, 55, 0.05);
+  --scrim: rgba(52, 54, 48, 0.28);
+
+  --sidebar-w: 224px;
+  --inspector-w: 360px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+}
+
+/* Evening marble — a warm, quiet inversion for users who prefer dark. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --marble: #23261f;
+  --white: #2b2e27;
+  --surface: #2b2e27;
+  --surface-alt: #30332b;
+  --sink: #1f221c;
+  --limestone: #3b3e35;
+  --rule: #3b3e35;
+  --rule-dark: #4a4d43;
+  --sandstone: #565849;
+  --gold: #cbb184;
+  --gold-soft: rgba(203, 177, 132, 0.12);
+  --gold-line: rgba(203, 177, 132, 0.5);
+  --text: #ebe7dd;
+  --text-secondary: #b9b6ac;
+  --text-muted: #95958a;
+  --danger: #d08a78;
+  --danger-soft: rgba(208, 138, 120, 0.12);
+  --success: #8fb59a;
+  --info: #93afca;
+  --code-keyword: #d4b47f;
+  --code-string: #a7c39c;
+  --code-title: #9cbdd6;
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+  --scrim: rgba(12, 14, 11, 0.5);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--marble);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--gold-soft); color: var(--text); }
+:where(svg) { stroke-width: 1.5; flex: none; }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--sandstone);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--r-pill);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--gold); background-clip: content-box; }
+
+/* Motion: confident arrivals, faster exits. Transform and opacity only. */
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes palette-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes inspector-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .button, .icon-button, .toggle, .toggle::after, .entry-row, .filter-chip,
+  .rail__item, .search-input, .detail-title-input, .field-input {
+    transition-duration: 90ms !important;
+    transition-property: color, background-color, border-color, box-shadow, opacity !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --text-muted: var(--text-secondary); --rule: var(--rule-dark); }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --text: CanvasText; --text-secondary: CanvasText; --text-muted: CanvasText;
+    --gold: Highlight; --gold-line: Highlight; --gold-soft: transparent;
+    --rule: CanvasText; --surface: Canvas; --marble: Canvas; --shadow: none;
+  }
+}
