@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { Braces, Code2, Copy, File, FileText, Image as ImageIcon, Link2, Pin, Star, Trash2 } from 'lucide-react';
+import { Braces, Check, Code2, Copy, File, FileText, Image as ImageIcon, Link2, Pin, Star, Trash2 } from 'lucide-react';
 import { IconButton } from '@/components/ui';
 import type { ContentType, Entry } from '@/types';
 import { formatTime } from '@/utils/format';
@@ -24,6 +24,9 @@ interface Props {
   onPin: () => void;
   onFavorite: () => void;
   onDelete: () => void;
+  multiSelect?: boolean;
+  checked?: boolean;
+  onToggle?: () => void;
 }
 
 const TYPE_TITLE: Record<ContentType, string> = {
@@ -36,7 +39,7 @@ const TYPE_TITLE: Record<ContentType, string> = {
   unknown: 'Clipboard item',
 };
 
-export function EntryRow({ entry, selected, onSelect, onCopy, onPin, onFavorite, onDelete }: Props) {
+export function EntryRow({ entry, selected, onSelect, onCopy, onPin, onFavorite, onDelete, multiSelect = false, checked = false, onToggle }: Props) {
   const title = entry.title?.trim() || TYPE_TITLE[entry.contentType];
   const stateLabel = [entry.isFavorite && 'favorited', entry.isPinned && 'pinned'].filter(Boolean).join(', ');
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -58,24 +61,37 @@ export function EntryRow({ entry, selected, onSelect, onCopy, onPin, onFavorite,
   return (
     <div
       id={`entry-${entry.id}`}
-      className={`entry-row${selected ? ' selected' : ''}`}
+      className={`entry-row${selected ? ' selected' : ''}${multiSelect ? ' multi' : ''}${checked ? ' checked' : ''}`}
       role="option"
-      aria-selected={selected}
       tabIndex={0}
       onClick={onSelect}
-      onDoubleClick={onCopy}
-      onContextMenu={openMenu}
+      onDoubleClick={multiSelect ? undefined : onCopy}
+      onContextMenu={multiSelect ? undefined : openMenu}
+      aria-selected={multiSelect ? checked : selected}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          onSelect();
+          if (multiSelect) onToggle?.();
+          else onSelect();
         }
       }}
     >
-      <div className="entry-stamp">
-        <span className="entry-tick" aria-hidden="true" />
-        <time className="entry-time" dateTime={new Date(entry.createdAt).toISOString()}>{formatTime(entry.createdAt)}</time>
-      </div>
+      {multiSelect ? (
+        <button
+          type="button"
+          className={`row-check${checked ? ' checked' : ''}`}
+          aria-label={checked ? 'Deselect entry' : 'Select entry'}
+          aria-pressed={checked}
+          onClick={(event) => { event.stopPropagation(); onToggle?.(); }}
+        >
+          {checked && <Check size={13} strokeWidth={2.4} />}
+        </button>
+      ) : (
+        <div className="entry-stamp">
+          <span className="entry-tick" aria-hidden="true" />
+          <time className="entry-time" dateTime={new Date(entry.createdAt).toISOString()}>{formatTime(entry.createdAt)}</time>
+        </div>
+      )}
       <div className="type-badge"><TypeIcon type={entry.contentType} /></div>
       <div className="entry-body">
         <div className="entry-title">

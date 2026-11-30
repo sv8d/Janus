@@ -48,6 +48,8 @@ interface AppState {
   togglePin: (entry: Entry) => Promise<void>;
   toggleFavorite: (entry: Entry) => Promise<void>;
   removeEntry: (entry: Entry) => Promise<void>;
+  removeEntries: (entries: Entry[]) => Promise<void>;
+  bulkUpdate: (ids: string[], patch: EntryPatch, message: string) => Promise<void>;
   clearHistory: () => Promise<void>;
   createSnippet: (input: NewSnippet) => Promise<Entry | null>;
   updateEntry: (id: string, patch: EntryPatch) => Promise<void>;
@@ -226,6 +228,40 @@ export const useAppStore = create<AppState>((set, get) => ({
             .catch((error) => get().showToast(String(error), 'error'));
         },
       });
+    } catch (error) {
+      get().showToast(String(error), 'error');
+    }
+  },
+
+  removeEntries: async (entries) => {
+    if (entries.length === 0) return;
+    try {
+      await api.deleteEntries(entries.map((entry) => entry.id));
+      await get().refreshEntries();
+      await get().refreshStats().catch(() => undefined);
+      get().showToast(`${entries.length} entries deleted`, 'success', {
+        label: 'Undo',
+        run: () => {
+          void Promise.all(entries.map((entry) => api.restoreEntry(entry)))
+            .then(async () => {
+              await get().refreshEntries();
+              await get().refreshStats().catch(() => undefined);
+              get().showToast(`${entries.length} entries restored`, 'success');
+            })
+            .catch((error) => get().showToast(String(error), 'error'));
+        },
+      });
+    } catch (error) {
+      get().showToast(String(error), 'error');
+    }
+  },
+
+  bulkUpdate: async (ids, patch, message) => {
+    if (ids.length === 0) return;
+    try {
+      await Promise.all(ids.map((id) => api.updateEntry(id, patch)));
+      await get().refreshEntries();
+      get().showToast(message, 'success');
     } catch (error) {
       get().showToast(String(error), 'error');
     }

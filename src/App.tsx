@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Folder, History, Home, MoreHorizontal, Pause, Pin, Play, Plus, Settings2, Star, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Folder, History, Home, ListChecks, MoreHorizontal, Pause, Pin, Play, Plus, Settings2, Star, Trash2, X } from 'lucide-react';
 import { ConfirmDialog, Modal } from '@/components/ui';
 import { JanusMark } from '@/components/JanusMark';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
@@ -27,6 +27,11 @@ export default function App() {
   const [settingsDirty, setSettingsDirty] = useState(false);
   const [pendingView, setPendingView] = useState<ViewId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [collectionsOpen, setCollectionsOpen] = useState(true);
+  const [multiSelect, setMultiSelect] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkCollection, setBulkCollection] = useState('');
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
 
@@ -101,6 +106,23 @@ export default function App() {
     doNavigate(next);
   };
 
+  const exitMulti = () => {
+    setMultiSelect(false);
+    setSelectedIds([]);
+    setBulkCollection('');
+  };
+
+  const toggleMulti = () => {
+    if (multiSelect) exitMulti();
+    else { setMultiSelect(true); setSelectedIds([]); }
+  };
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((current) => current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id]);
+  };
+
   const onSettingsDirty = useCallback((dirty: boolean) => setSettingsDirty(dirty), []);
 
   useEffect(() => {
@@ -117,6 +139,21 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [navigate]);
+
+  useEffect(() => {
+    if (!multiSelect) return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        setSelectedIds(useAppStore.getState().entries.map((entry) => entry.id));
+      } else if (event.key === 'Escape') {
+        exitMulti();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [multiSelect]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -150,24 +187,39 @@ export default function App() {
           <RailItem icon={<Home size={19} />} label="Overview" active={view.kind === 'overview'} onClick={() => navigate({ kind: 'overview' })} />
           <RailItem icon={<History size={19} />} label="Clipboard history" active={view.kind === 'history'} onClick={() => navigate({ kind: 'history' })} />
           <RailItem icon={<Star size={19} />} label="Favorites" active={view.kind === 'favorites'} onClick={() => navigate({ kind: 'favorites' })} />
-          <RailItem
-            icon={<Folder size={19} />}
-            label="Collections"
-            active={view.kind === 'collections' || view.kind === 'collection'}
-            onClick={() => navigate({ kind: 'collections' })}
-          />
-          {store.collections.slice(0, 6).map((collection: Collection) => (
-            <button
-              key={collection.id}
-              type="button"
-              className={`rail__item${view.kind === 'collection' && view.id === collection.id ? ' active' : ''}`}
-              aria-label={collection.name}
-              onClick={() => navigate({ kind: 'collection', id: collection.id })}
-            >
-              <span className="rail__dot" style={{ color: collection.color ?? 'var(--paper-3)' }} />
-              <span className="rail__name">{collection.name}</span>
-            </button>
-          ))}
+          <div className="rail__group">
+            <div className="rail__group-head">
+              <div className="rail__group-main">
+                <RailItem
+                  icon={<Folder size={19} />}
+                  label="Collections"
+                  active={view.kind === 'collections' || view.kind === 'collection'}
+                  onClick={() => navigate({ kind: 'collections' })}
+                />
+              </div>
+              <button
+                type="button"
+                className="rail__toggle"
+                aria-label={collectionsOpen ? 'Collapse collections' : 'Expand collections'}
+                aria-expanded={collectionsOpen}
+                onClick={() => setCollectionsOpen((open) => !open)}
+              >
+                {collectionsOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              </button>
+            </div>
+            {collectionsOpen && store.collections.slice(0, 6).map((collection: Collection) => (
+              <button
+                key={collection.id}
+                type="button"
+                className={`rail__item rail__item--child${view.kind === 'collection' && view.id === collection.id ? ' active' : ''}`}
+                aria-label={collection.name}
+                onClick={() => navigate({ kind: 'collection', id: collection.id })}
+              >
+                <span className="rail__dot" style={{ color: collection.color ?? 'var(--paper-3)' }} />
+                <span className="rail__name">{collection.name}</span>
+              </button>
+            ))}
+          </div>
           <div className="rail__sep" />
           <RailItem icon={<Pin size={19} />} label="Saved snippets" active={view.kind === 'snippets'} onClick={() => navigate({ kind: 'snippets' })} />
           <RailItem icon={<Plus size={19} />} label="New snippet" onClick={openSnippet} />
@@ -222,6 +274,9 @@ export default function App() {
                     </div>
                   )}
                 </div>
+                <button className={`button select-toggle${multiSelect ? ' primary' : ''}`} onClick={toggleMulti}>
+                  <ListChecks size={16} /> {multiSelect ? 'Done' : 'Select'}
+                </button>
                 <button className="button" onClick={() => void store.toggleMonitoring()}>
                   {store.isPaused ? <Play size={16} /> : <Pause size={16} />}
                   {store.isPaused ? 'Resume' : 'Pause'}
@@ -238,9 +293,51 @@ export default function App() {
                   <SearchBar value={searchInput} onChange={setSearchInput} />
                 </div>
                 <FilterBar value={store.filter} onChange={(next: FilterId) => store.setFilter(next)} />
+                {multiSelect && (
+                  <div className="bulk-bar" role="toolbar" aria-label="Bulk actions">
+                    <span className="bulk-count">{selectedIds.length} selected</span>
+                    <button className="button" onClick={() => setSelectedIds(store.entries.map((entry) => entry.id))}>Select all</button>
+                    <button
+                      className="button"
+                      disabled={!selectedIds.length}
+                      onClick={() => void store.bulkUpdate(selectedIds, { isFavorite: true }, `${selectedIds.length} favorited`).then(exitMulti)}
+                    >
+                      <Star size={15} /> Favorite
+                    </button>
+                    <button
+                      className="button"
+                      disabled={!selectedIds.length}
+                      onClick={() => void store.bulkUpdate(selectedIds, { isPinned: true }, `${selectedIds.length} pinned`).then(exitMulti)}
+                    >
+                      <Pin size={15} /> Pin
+                    </button>
+                    <select
+                      className="field-input bulk-select"
+                      value={bulkCollection}
+                      aria-label="Move selected entries to collection"
+                      disabled={!selectedIds.length}
+                      onChange={(event) => {
+                        const value = event.target.value || null;
+                        void store.moveEntries(selectedIds, value).then(exitMulti);
+                      }}
+                    >
+                      <option value="">Move to collection…</option>
+                      {store.collections.map((collection) => (
+                        <option key={collection.id} value={collection.id}>{collection.name}</option>
+                      ))}
+                    </select>
+                    <button className="button danger" disabled={!selectedIds.length} onClick={() => setBulkDeleteOpen(true)}>
+                      <Trash2 size={15} /> Delete
+                    </button>
+                    <button className="button" onClick={exitMulti}>Cancel</button>
+                  </div>
+                )}
                 <HistoryList
                   entries={store.entries}
                   selectedId={store.selectedId}
+                  multiSelect={multiSelect}
+                  selectedIds={selectedIds}
+                  onToggleSelected={toggleSelected}
                   onSelect={(entry) => store.select(entry.id)}
                   onCopy={onEntryCopy}
                   onPin={(entry) => void store.togglePin(entry)}
@@ -302,6 +399,20 @@ export default function App() {
           message="This permanently removes ordinary history. Pinned and favorited entries are kept."
           onClose={() => setClearOpen(false)}
           onConfirm={() => { setClearOpen(false); void store.clearHistory(); }}
+        />
+      )}
+
+      {bulkDeleteOpen && (
+        <ConfirmDialog
+          title={`Delete ${selectedIds.length} entries?`}
+          message="You can undo this from the notification that follows."
+          confirmLabel="Delete"
+          onClose={() => setBulkDeleteOpen(false)}
+          onConfirm={() => {
+            const entries = store.entries.filter((entry) => selectedIds.includes(entry.id));
+            setBulkDeleteOpen(false);
+            void store.removeEntries(entries).then(exitMulti);
+          }}
         />
       )}
 

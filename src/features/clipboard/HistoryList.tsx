@@ -14,9 +14,24 @@ interface Props {
   onFavorite: (entry: Entry) => void;
   onDelete: (entry: Entry) => void;
   onCreateSnippet: () => void;
+  multiSelect?: boolean;
+  selectedIds?: string[];
+  onToggleSelected?: (id: string) => void;
 }
 
-export function HistoryList({ entries, selectedId, onSelect, onCopy, onPin, onFavorite, onDelete, onCreateSnippet }: Props) {
+export function HistoryList({
+  entries,
+  selectedId,
+  onSelect,
+  onCopy,
+  onPin,
+  onFavorite,
+  onDelete,
+  onCreateSnippet,
+  multiSelect = false,
+  selectedIds = [],
+  onToggleSelected,
+}: Props) {
   const [pendingDelete, setPendingDelete] = useState<Entry | null>(null);
 
   if (entries.length === 0) {
@@ -30,6 +45,7 @@ export function HistoryList({ entries, selectedId, onSelect, onCopy, onPin, onFa
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (multiSelect) return;
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     const index = entries.findIndex((entry) => entry.id === selectedId);
@@ -56,7 +72,10 @@ export function HistoryList({ entries, selectedId, onSelect, onCopy, onPin, onFa
               key={entry.id}
               entry={entry}
               selected={entry.id === selectedId}
-              onSelect={() => onSelect(entry)}
+              multiSelect={multiSelect}
+              checked={selectedIds.includes(entry.id)}
+              onToggle={() => onToggleSelected?.(entry.id)}
+              onSelect={() => multiSelect ? onToggleSelected?.(entry.id) : onSelect(entry)}
               onCopy={() => onCopy(entry)}
               onPin={() => onPin(entry)}
               onFavorite={() => onFavorite(entry)}
