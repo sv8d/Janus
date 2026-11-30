@@ -127,7 +127,7 @@ export function QuickApp() {
     <div className="quick-root" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
       <div className="quick-panel">
         <div className="quick-header">
-          <span className="brand-mark"><JanusMark size={20} /></span>
+          <span className="brand-mark"><JanusMark size={26} /></span>
           <span className="title">JANUS</span>
           <span className="hint">{filtered.length} results</span>
         </div>

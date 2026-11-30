@@ -177,7 +177,7 @@ export default function App() {
     <div className="app-shell">
       <aside className="rail">
         <div className="rail__brand">
-          <div className="rail__mark" title="JANUS"><JanusMark size={28} /></div>
+          <div className="rail__mark" title="JANUS"><JanusMark size={34} /></div>
           <div>
             <span className="rail__wordmark">JANUS</span>
             <span className="rail__tagline">clipboard memory</span>

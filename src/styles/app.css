@@ -384,7 +384,7 @@ kbd {
 .overview__hero {
   position: relative;
   isolation: isolate;
-  min-height: 540px;
+  min-height: min(72vh, 720px);
   padding: var(--sp-10);
   border-bottom: 1px solid var(--rule);
   background-size: cover;
