@@ -28,19 +28,26 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
   );
 
   return (
-    <div className="overview">
-      <div className="overview__intro">
-        <h1 className="overview__greeting">Your clipboard has a memory.</h1>
-        <p className="overview__lede">
-          Everything you copy stays on this machine. Find it again by searching, or keep the useful things close.
-        </p>
-        <div className="overview__actions">
-          <button className="button primary" onClick={() => setView({ kind: 'history' })}>Browse history</button>
-          <button className="button" onClick={() => void api.openQuickWindow()}><Search size={15} /> Quick clipboard</button>
-          <button className="button" onClick={() => void toggleMonitoring()}>{isPaused ? 'Resume capture' : 'Pause capture'}</button>
-          <button className="button" onClick={onCreateSnippet}><Plus size={15} /> New snippet</button>
+    <div className="overview overview--hero">
+      <section
+        className="overview__hero"
+        style={{ backgroundImage: `url(/janus-painting.jpg)` }}
+        aria-label="JANUS overview"
+      >
+        <span className="overview__hero-veil" aria-hidden="true" />
+        <div className="overview__hero-content">
+          <h1 className="overview__greeting">Your clipboard has a memory.</h1>
+          <p className="overview__lede">
+            Everything you copy stays on this machine. Find it again by searching, or keep the useful things close.
+          </p>
+          <div className="overview__actions">
+            <button className="button primary" onClick={() => setView({ kind: 'history' })}>Browse history</button>
+            <button className="button" onClick={() => void api.openQuickWindow()}><Search size={15} /> Quick clipboard</button>
+            <button className="button" onClick={() => void toggleMonitoring()}>{isPaused ? 'Resume capture' : 'Pause capture'}</button>
+            <button className="button" onClick={onCreateSnippet}><Plus size={15} /> New snippet</button>
+          </div>
         </div>
-      </div>
+      </section>
 
       <div className="overview__grid">
         <div className="overview__section">
