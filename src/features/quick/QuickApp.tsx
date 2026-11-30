@@ -15,7 +15,6 @@ export function QuickApp() {
   const [debounced, setDebounced] = useState('');
   const [selected, setSelected] = useState(0);
   const [pendingDelete, setPendingDelete] = useState<Entry | null>(null);
-  const [openKey, setOpenKey] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async (search: string) => {
@@ -57,23 +56,6 @@ export function QuickApp() {
     const timer = window.setTimeout(() => void load(debounced), 110);
     return () => window.clearTimeout(timer);
   }, [debounced, load]);
-
-  // Replay the entrance animation each time the hidden window regains focus.
-  useEffect(() => {
-    const onFocus = () => {
-      setOpenKey((value) => value + 1);
-      setQuery('');
-      setDebounced('');
-      setSelected(0);
-      void load('');
-    };
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, [load]);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, [openKey]);
 
   const filtered = useMemo(() => entries, [entries]);
   const active = filtered[Math.min(selected, Math.max(filtered.length - 1, 0))] ?? null;
@@ -143,7 +125,7 @@ export function QuickApp() {
 
   return (
     <div className="quick-root" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
-      <div className="quick-panel" key={openKey}>
+      <div className="quick-panel">
         <div className="quick-header">
           <span className="brand-mark"><JanusMark size={20} /></span>
           <span className="title">JANUS</span>
