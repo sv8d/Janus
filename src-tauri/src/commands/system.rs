@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
     hotkeys,
@@ -46,6 +46,14 @@ pub fn open_main_window(app: AppHandle) {
 #[tauri::command]
 pub fn open_quick_window(app: AppHandle) {
     window_manager::open_quick(&app);
+}
+
+#[tauri::command]
+pub fn show_quick_window(app: AppHandle) {
+    if let Some(window) = app.get_webview_window("quick") {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
 }
 
 #[tauri::command]

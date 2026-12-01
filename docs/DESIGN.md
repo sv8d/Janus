@@ -43,6 +43,12 @@ Default is Marble White.
 Left-aligned editorial composition throughout. The quick palette is the only centered
 surface, because it is a transient command moment.
 
+The Overview is a dashboard, not a landing hero: a shallow painting masthead carries the
+page title, live capture status and primary actions; a ruled four-cell metrics strip reads
+as a single instrument panel; recent captures, kept-close entries and collections sit in
+bordered panels with mono metadata and tabular numerals. The painting never animates on
+its own — motion is reserved for state changes.
+
 ## Principles
 
 1. Architecture is structure: rules, margins and baselines carry hierarchy. No decorative

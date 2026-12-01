@@ -51,6 +51,17 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
           <button type="button" className="text-link" style={{ marginTop: 16 }} onClick={() => setView({ kind: 'history' })}>
             See all history <ArrowRight size={13} />
           </button>
+          <div className="overview__search-inline">
+            <Search size={14} className="overview__search-icon" />
+            <input
+              className="overview__search-input"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') runSearch(); }}
+              placeholder="Search clipboard…"
+            />
+            <button className="button primary" onClick={runSearch}>Search</button>
+          </div>
         </div>
 
         <div className="overview__section">
@@ -60,10 +71,10 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
           <div className="overview__row"><span className="overview__count">{stats?.favoriteEntries ?? 0}</span><span>favorites</span></div>
           <div className="overview__row"><span className="overview__count">{collections.length}</span><span>collections</span></div>
 
-          <h2 style={{ marginTop: 20 }}>Kept close</h2>
+          <h2 style={{ marginTop: 12 }}>Kept close</h2>
           {pinned.length ? pinned.map(row) : <div className="empty-state"><p>Pin an entry to keep it beyond history cleanup.</p></div>}
 
-          <h2 style={{ marginTop: 20 }}>Collections</h2>
+          <h2 style={{ marginTop: 12 }}>Collections</h2>
           {collections.slice(0, 5).map((collection) => (
             <button key={collection.id} type="button" className="overview__row" onClick={() => setView({ kind: 'collection', id: collection.id })}>
               <span className="rail__dot" style={{ color: collection.color ?? 'var(--gold)' }} />
@@ -73,13 +84,6 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
         </div>
       </div>
 
-      <div className="overview__section" style={{ marginTop: 24 }}>
-        <h2>Search everything</h2>
-        <div className="inline-form" style={{ maxWidth: 520 }}>
-          <input className="field-input" style={{ width: 'auto', flex: 1 }} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') runSearch(); }} placeholder="Text, titles, links, source apps" />
-          <button className="button primary" onClick={runSearch}>Search</button>
-        </div>
-      </div>
     </div>
   );
 }

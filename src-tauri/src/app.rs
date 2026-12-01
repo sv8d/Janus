@@ -29,18 +29,26 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(setup)
         .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "main" {
-                    let minimize = window
-                        .state::<AppState>()
-                        .settings()
-                        .map(|settings| settings.minimize_to_tray)
-                        .unwrap_or(true);
-                    if minimize {
-                        api.prevent_close();
-                        let _ = window.hide();
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    if window.label() == "main" {
+                        let minimize = window
+                            .state::<AppState>()
+                            .settings()
+                            .map(|settings| settings.minimize_to_tray)
+                            .unwrap_or(true);
+                        if minimize {
+                            api.prevent_close();
+                            let _ = window.hide();
+                        }
                     }
                 }
+                WindowEvent::Destroyed => {
+                    if window.label() == "quick" {
+                        window_manager::on_quick_destroyed();
+                    }
+                }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -72,6 +80,7 @@ pub fn run() {
             commands::system::reregister_shortcuts,
             commands::system::open_main_window,
             commands::system::open_quick_window,
+            commands::system::show_quick_window,
             commands::system::close_quick_window,
             commands::system::restore_previous_window,
             commands::system::simulate_paste_into_previous_window,

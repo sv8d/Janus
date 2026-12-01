@@ -35,7 +35,10 @@ export function QuickApp() {
   }, []);
 
   useEffect(() => {
-    void load('');
+    void load('').then(() => {
+      // Signal Rust that the window has painted its first frame.
+      void import('@tauri-apps/api/core').then(({ invoke }) => invoke('show_quick_window').catch(() => undefined));
+    });
     inputRef.current?.focus();
     let cancelled = false;
     let unlisten: (() => void) | undefined;
