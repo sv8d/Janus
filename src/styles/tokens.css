@@ -5,6 +5,7 @@
 
   /* Material palette */
   --marble: #f7f5f0;
+  --marble-pane: rgba(247, 245, 240, 0.92);
   --white: #ffffff;
   --limestone: #eae5da;
   --sandstone: #d4c8b3;
@@ -87,6 +88,7 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --marble: #23261f;
+  --marble-pane: rgba(35, 38, 31, 0.92);
   --white: #2b2e27;
   --surface: #2b2e27;
   --surface-alt: #30332b;

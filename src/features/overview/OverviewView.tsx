@@ -28,13 +28,9 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
   );
 
   return (
-    <div className="overview overview--hero">
-      <section
-        className="overview__hero"
-        style={{ backgroundImage: `url(/janus-painting.jpg)` }}
-        aria-label="JANUS overview"
-      >
-        <span className="overview__hero-veil" aria-hidden="true" />
+    <div className="overview overview--hero" style={{ backgroundImage: `url(/janus-painting.jpg)` }}>
+      <span className="overview__wallpaper-veil" aria-hidden="true" />
+      <section className="overview__hero" aria-label="JANUS overview">
         <div className="overview__hero-content">
           <h1 className="overview__greeting">Your clipboard has a memory.</h1>
           <p className="overview__lede">
