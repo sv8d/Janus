@@ -28,8 +28,7 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
   );
 
   return (
-    <div className="overview overview--hero" style={{ backgroundImage: `url(/janus-painting.jpg)` }}>
-      <span className="overview__wallpaper-veil" aria-hidden="true" />
+    <div className="overview overview--hero">
       <section className="overview__hero" aria-label="JANUS overview">
         <div className="overview__hero-content">
           <h1 className="overview__greeting">Your clipboard has a memory.</h1>
@@ -61,10 +60,10 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
           <div className="overview__row"><span className="overview__count">{stats?.favoriteEntries ?? 0}</span><span>favorites</span></div>
           <div className="overview__row"><span className="overview__count">{collections.length}</span><span>collections</span></div>
 
-          <h2 style={{ marginTop: 32 }}>Kept close</h2>
+          <h2 style={{ marginTop: 20 }}>Kept close</h2>
           {pinned.length ? pinned.map(row) : <div className="empty-state"><p>Pin an entry to keep it beyond history cleanup.</p></div>}
 
-          <h2 style={{ marginTop: 32 }}>Collections</h2>
+          <h2 style={{ marginTop: 20 }}>Collections</h2>
           {collections.slice(0, 5).map((collection) => (
             <button key={collection.id} type="button" className="overview__row" onClick={() => setView({ kind: 'collection', id: collection.id })}>
               <span className="rail__dot" style={{ color: collection.color ?? 'var(--gold)' }} />
@@ -74,7 +73,7 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
         </div>
       </div>
 
-      <div className="overview__section" style={{ marginTop: 40 }}>
+      <div className="overview__section" style={{ marginTop: 24 }}>
         <h2>Search everything</h2>
         <div className="inline-form" style={{ maxWidth: 520 }}>
           <input className="field-input" style={{ width: 'auto', flex: 1 }} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') runSearch(); }} placeholder="Text, titles, links, source apps" />
