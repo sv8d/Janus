@@ -3,7 +3,7 @@ import { ArrowRight, Pin, Plus, Search, Star } from 'lucide-react';
 import { api } from '@/services/tauri';
 import { TypeIcon } from '@/features/clipboard/EntryRow';
 import { useAppStore } from '@/stores/app';
-import { formatTime } from '@/utils/format';
+import { formatBytes, formatTime } from '@/utils/format';
 import type { Entry } from '@/types';
 
 export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void }) {
@@ -19,11 +19,12 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
 
   const row = (entry: Entry) => (
     <button key={entry.id} type="button" className="overview__row" onClick={() => { select(entry.id); setView({ kind: 'history' }); }}>
-      <TypeIcon type={entry.contentType} size={14} />
+      <span className="overview__row-prompt">›</span>
+      <TypeIcon type={entry.contentType} size={13} />
       <span className="overview__row-time">{formatTime(entry.createdAt)}</span>
       <span className="overview__row-preview">{entry.title || entry.preview || 'Empty entry'}</span>
-      {entry.isFavorite && <Star size={12} className="favorite" fill="currentColor" />}
-      {entry.isPinned && <Pin size={12} />}
+      {entry.isFavorite && <Star size={11} className="favorite" fill="currentColor" />}
+      {entry.isPinned && <Pin size={11} />}
     </button>
   );
 
@@ -45,45 +46,97 @@ export function OverviewView({ onCreateSnippet }: { onCreateSnippet: () => void 
       </section>
 
       <div className="overview__grid">
-        <div className="overview__section">
-          <h2>Recently copied</h2>
-          {recent.length ? recent.map(row) : <div className="empty-state"><p>Copy something in Windows and it will appear here.</p></div>}
-          <button type="button" className="text-link" style={{ marginTop: 16 }} onClick={() => setView({ kind: 'history' })}>
-            See all history <ArrowRight size={13} />
-          </button>
-          <div className="overview__search-inline">
-            <Search size={14} className="overview__search-icon" />
-            <input
-              className="overview__search-input"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => { if (event.key === 'Enter') runSearch(); }}
-              placeholder="Search clipboard…"
-            />
-            <button className="button primary" onClick={runSearch}>Search</button>
+
+        {/* ── Left column ── */}
+        <div className="overview__col">
+          <div className="overview__section">
+            <div className="overview__section-head">
+              <span className="overview__section-label">recently_copied</span>
+              <button type="button" className="text-link" onClick={() => setView({ kind: 'history' })}>
+                see all <ArrowRight size={12} />
+              </button>
+            </div>
+            {recent.length ? recent.map(row) : (
+              <p className="overview__empty-line">— no entries yet</p>
+            )}
+            <div className="overview__search-inline">
+              <Search size={13} className="overview__search-icon" />
+              <input
+                className="overview__search-input"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') runSearch(); }}
+                placeholder="search clipboard..."
+              />
+              <button className="button primary" onClick={runSearch}>Search</button>
+            </div>
           </div>
         </div>
 
-        <div className="overview__section">
-          <h2>At a glance</h2>
-          <div className="overview__row"><span className="overview__count">{stats?.totalEntries ?? entries.length}</span><span>captured entries</span></div>
-          <div className="overview__row"><span className="overview__count">{stats?.pinnedEntries ?? pinned.length}</span><span>pinned snippets</span></div>
-          <div className="overview__row"><span className="overview__count">{stats?.favoriteEntries ?? 0}</span><span>favorites</span></div>
-          <div className="overview__row"><span className="overview__count">{collections.length}</span><span>collections</span></div>
+        {/* ── Right column — separate cards ── */}
+        <div className="overview__col">
 
-          <h2 style={{ marginTop: 12 }}>Kept close</h2>
-          {pinned.length ? pinned.map(row) : <div className="empty-state"><p>Pin an entry to keep it beyond history cleanup.</p></div>}
+          {/* At a glance */}
+          <div className="overview__section">
+            <div className="overview__section-head">
+              <span className="overview__section-label">at_a_glance</span>
+            </div>
+            <div className="overview__stat-list">
+              <div className="overview__stat-row">
+                <span className="overview__stat-val">{stats?.totalEntries ?? entries.length}</span>
+                <span className="overview__stat-key">captured_entries</span>
+              </div>
+              <div className="overview__stat-row">
+                <span className="overview__stat-val">{stats?.pinnedEntries ?? pinned.length}</span>
+                <span className="overview__stat-key">pinned_snippets</span>
+              </div>
+              <div className="overview__stat-row">
+                <span className="overview__stat-val">{stats?.favoriteEntries ?? 0}</span>
+                <span className="overview__stat-key">favorites</span>
+              </div>
+              <div className="overview__stat-row">
+                <span className="overview__stat-val">{collections.length}</span>
+                <span className="overview__stat-key">collections</span>
+              </div>
+              {(stats?.databaseBytes ?? 0) > 0 && (
+                <div className="overview__stat-row overview__stat-row--muted">
+                  <span className="overview__stat-val">{formatBytes(stats?.databaseBytes ?? 0)}</span>
+                  <span className="overview__stat-key">index_size</span>
+                </div>
+              )}
+            </div>
+          </div>
 
-          <h2 style={{ marginTop: 12 }}>Collections</h2>
-          {collections.slice(0, 5).map((collection) => (
-            <button key={collection.id} type="button" className="overview__row" onClick={() => setView({ kind: 'collection', id: collection.id })}>
-              <span className="rail__dot" style={{ color: collection.color ?? 'var(--gold)' }} />
-              <span className="overview__row-preview">{collection.name}</span>
-            </button>
-          ))}
+          {/* Kept close */}
+          <div className="overview__section">
+            <div className="overview__section-head">
+              <span className="overview__section-label">kept_close</span>
+              <span className="overview__section-count">{pinned.length}</span>
+            </div>
+            {pinned.length ? pinned.map(row) : (
+              <p className="overview__empty-line">— pin an entry to keep it beyond cleanup</p>
+            )}
+          </div>
+
+          {/* Collections */}
+          <div className="overview__section">
+            <div className="overview__section-head">
+              <span className="overview__section-label">collections</span>
+              <button type="button" className="text-link" onClick={() => setView({ kind: 'collections' })}>
+                manage <ArrowRight size={12} />
+              </button>
+            </div>
+            {collections.slice(0, 5).map((collection) => (
+              <button key={collection.id} type="button" className="overview__row" onClick={() => setView({ kind: 'collection', id: collection.id })}>
+                <span className="overview__row-prompt">›</span>
+                <span className="overview__coll-dot" style={{ background: collection.color ?? 'var(--gold)' }} />
+                <span className="overview__row-preview">{collection.name}</span>
+              </button>
+            ))}
+          </div>
+
         </div>
       </div>
-
     </div>
   );
 }
