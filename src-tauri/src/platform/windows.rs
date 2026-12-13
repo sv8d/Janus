@@ -11,7 +11,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VK_V, VIRTUAL_KEY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowThreadProcessId, SetForegroundWindow, ShowWindow, SW_RESTORE,
+    GetForegroundWindow, GetWindowThreadProcessId, SetForegroundWindow,
 };
 
 static PREVIOUS_FOREGROUND: AtomicIsize = AtomicIsize::new(0);
@@ -72,9 +72,11 @@ pub fn restore_foreground(value: isize) {
     if value == 0 {
         return;
     }
+    // Only restore focus. ShowWindow(SW_RESTORE) here can drop a
+    // maximized/fullscreen window back to a normal size, which the user
+    // perceives as the app being minimized.
     unsafe {
         let hwnd = hwnd_from(value);
-        let _ = ShowWindow(hwnd, SW_RESTORE);
         let _ = SetForegroundWindow(hwnd);
     }
 }

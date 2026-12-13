@@ -82,7 +82,9 @@ pub fn open_quick(app: &AppHandle) {
 
 pub fn hide_quick(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("quick") {
-        let _ = window.close();
+        // Hide, don't destroy: closing fires a window-destroy path that can
+        // disturb the previously focused (possibly fullscreen) window.
+        let _ = window.hide();
     }
     QUICK_WINDOW_OPEN.store(false, Ordering::SeqCst);
     platform::restore_previous();
